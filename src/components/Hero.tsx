@@ -1,142 +1,217 @@
 "use client";
 
-import React from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import type { MemberProfile, SiteData } from "@/lib/types";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, Check, Copy } from "lucide-react";
+import type { SiteData } from "@/lib/types";
 import { EmojiText } from "./EmojiText";
 
-const STATUS_COLOR: Record<string, string> = {
-  online: "#4fe0a4",
-  idle: "#ffb938",
-  dnd: "#ff8fb1",
-  offline: "#98a3c2",
-};
+function CountUp({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  const ran = useRef(false);
 
-export function Hero({
-  site,
-  floatingMembers,
-}: {
-  site: SiteData;
-  floatingMembers: MemberProfile[];
-}) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 130, damping: 18 });
-  const smoothY = useSpring(mouseY, { stiffness: 130, damping: 18 });
+  useEffect(() => {
+    if (ran.current) {
+      setDisplay(value);
+      return;
+    }
+    ran.current = true;
+    const start = performance.now();
+    const duration = 700;
+    let raf = 0;
 
-  const l0x = useTransform(smoothX, [-1, 1], [-22, 22]);
-  const l0y = useTransform(smoothY, [-1, 1], [-14, 14]);
-  const l1x = useTransform(smoothX, [-1, 1], [30, -30]);
-  const l1y = useTransform(smoothY, [-1, 1], [-18, 18]);
-  const l2x = useTransform(smoothX, [-1, 1], [-36, 36]);
-  const l2y = useTransform(smoothY, [-1, 1], [22, -22]);
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      setDisplay(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setDisplay(value);
+    };
 
-  const layers = [
-    { x: l0x, y: l0y, pos: "top-[10px] left-[4%]" },
-    { x: l1x, y: l1y, pos: "top-[120px] right-0" },
-    { x: l2x, y: l2y, pos: "bottom-[10px] left-[14%]" },
-  ];
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const nx = (e.clientX / window.innerWidth) * 2 - 1;
-    const ny = (e.clientY / window.innerHeight) * 2 - 1;
-    mouseX.set(nx);
-    mouseY.set(ny);
+  return <span className="font-mono tabular-nums">{display.toLocaleString()}</span>;
+}
+
+export function Hero({ site }: { site: SiteData }) {
+  const [copied, setCopied] = useState(false);
+
+  const online = site.onlineMembers ?? 0;
+  const total = site.totalMembers ?? 0;
+  const boosts = site.boosts ?? 0;
+  const tier = site.tier ?? 0;
+  const channels = site.channelCount ?? 0;
+  const onlinePct = total > 0 ? Math.round((online / total) * 100) : 0;
+  const nextGoal = tier < 1 ? 2 : tier < 2 ? 7 : 14;
+  const boostPct = Math.min(100, Math.round((boosts / nextGoal) * 100));
+
+  const invite = site.inviteUrl || "";
+  const shortInvite = invite.replace(/^https?:\/\//i, "");
+
+  const handleCopy = async () => {
+    if (!invite) return;
+    try {
+      await navigator.clipboard.writeText(invite);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
   };
 
-  const preview = floatingMembers.slice(0, 3);
-
   return (
-    <section
-      id="top"
-      onMouseMove={handleMouseMove}
-      className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8 items-center pt-16 pb-8"
-    >
-      <div>
-        <h1 className="text-[clamp(48px,8.5vw,96px)] leading-[0.92] font-extrabold tracking-[-0.045em] text-ink mb-5">
-          <EmojiText text={site.name || "Community"} />
+    <section id="top" className="depth-item oled-card rounded-[28px] overflow-hidden">
+      {/* Banner */}
+      <div className="relative h-36 sm:h-52 w-full bg-[#070709] border-b border-white/5 overflow-hidden">
+        {site.banner ? (
+          <img
+            src={site.banner}
+            alt={`${site.name || "Server"} banner`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div
+            className="absolute inset-0 opacity-35"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)",
+              backgroundSize: "20px 20px",
+            }}
+          />
+        )}
+        <div
+          className="absolute inset-x-0 bottom-0 h-24 pointer-events-none"
+          style={{ background: "linear-gradient(to top, #0b0b0e, transparent)" }}
+        />
+      </div>
+
+      <div className="px-5 sm:px-8 pb-7">
+        {/* Icon + Online Pill */}
+        <div className="-mt-11 mb-4 flex items-end justify-between gap-3">
+          <div className="relative shrink-0">
+            {site.icon ? (
+              <img
+                src={site.icon}
+                alt={site.name || "Server icon"}
+                className="h-[76px] w-[76px] rounded-[22px] object-cover border-4 border-surface bg-raised shadow-2xl"
+              />
+            ) : (
+              <div className="h-[76px] w-[76px] rounded-[22px] border-4 border-surface bg-raised flex items-center justify-center text-2xl font-bold text-ink shadow-2xl">
+                {(site.name || "S").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full border-[3px] border-surface bg-live" />
+          </div>
+
+          <div className="inline-flex items-center gap-2 rounded-full bg-raised border border-white/10 px-3 py-1 font-mono text-[11px] text-live">
+            <span className="h-1.5 w-1.5 rounded-full bg-live" />
+            {online.toLocaleString()} online
+          </div>
+        </div>
+
+        {/* Server Title */}
+        <h1 className="text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-ink leading-[1.12] break-words">
+          <EmojiText text={site.name || "Discord Server"} />
         </h1>
 
-        <p className="text-muted text-lg sm:text-[19px] max-w-[480px] mb-7 leading-relaxed">
-          <EmojiText
-            text={
-              site.tagline ||
-              site.description ||
-              "See who is online, in voice, and active in the server right now."
-            }
-          />
-        </p>
+        {(site.tagline || site.description) && (
+          <p className="mt-2.5 text-sm sm:text-base text-muted leading-relaxed max-w-2xl">
+            <EmojiText text={site.tagline || site.description || ""} />
+          </p>
+        )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          {site.inviteUrl ? (
+        {/* Action Buttons */}
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          {invite ? (
             <a
-              href={site.inviteUrl}
+              href={invite}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 text-base font-extrabold text-bg transition-transform hover:scale-[1.06] active:scale-95"
+              className="orbit-click inline-flex items-center gap-1.5 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-oled hover:bg-white/90"
             >
-              Join the server
+              Join Server
+              <ArrowUpRight className="h-4 w-4" />
             </a>
           ) : (
             <a
               href="#join"
-              className="inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 text-base font-extrabold text-bg transition-transform hover:scale-[1.06] active:scale-95"
+              className="orbit-click inline-flex items-center gap-1.5 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-oled hover:bg-white/90"
             >
-              Join the server
+              Join Server
             </a>
           )}
+
+          {invite && (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="orbit-click inline-flex items-center gap-2 rounded-full bg-raised border border-white/10 px-5 py-3 text-xs sm:text-sm font-mono text-ink hover:border-white/25 max-w-full"
+            >
+              <span className="truncate max-w-[190px] sm:max-w-[260px]">
+                {shortInvite}
+              </span>
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-live shrink-0" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-muted shrink-0" />
+              )}
+            </button>
+          )}
+
           <a
             href="#team"
-            className="inline-flex items-center gap-2 rounded-full bg-raised px-6 py-3 text-base font-extrabold text-ink transition-transform hover:scale-[1.06] active:scale-95"
+            className="orbit-click inline-flex items-center gap-1.5 rounded-full bg-transparent border border-white/10 px-4 py-3 text-xs sm:text-sm font-medium text-muted hover:text-ink hover:border-white/25"
           >
-            Meet the team
+            Team
+            <ArrowDown className="h-3.5 w-3.5" />
           </a>
         </div>
-      </div>
 
-      <div className="relative h-[330px] hidden sm:block">
-        {preview.map((member, idx) => {
-          const cfg = layers[idx % layers.length];
-          const dotColor = STATUS_COLOR[member.status] || STATUS_COLOR.offline;
-          const ringColor = member.roles?.[0]?.color || "#ffb938";
+        {/* Hairline OLED Telemetry Grid */}
+        <div className="mt-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="orbit-click rounded-2xl bg-oled border border-white/10 p-4">
+            <div className="flex items-center justify-between text-[11px] font-mono text-muted">
+              <span>ONLINE</span>
+              <span className="h-2 w-2 rounded-full bg-live" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              <CountUp value={online} />
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">{onlinePct}% active now</p>
+          </div>
 
-          return (
-            <motion.div
-              key={member.id}
-              style={{ x: cfg.x, y: cfg.y }}
-              initial={{ opacity: 0, scale: 0.9, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 240,
-                damping: 20,
-                delay: idx * 0.09,
-              }}
-              className={`absolute ${cfg.pos} flex items-center gap-3 rounded-[22px] bg-surface border border-line py-3 pl-3 pr-5 font-bold shadow-[0_14px_30px_rgba(0,0,0,0.3)]`}
-            >
-              <div className="relative shrink-0">
-                <img
-                  src={member.avatar}
-                  alt={member.displayName}
-                  className="h-11 w-11 rounded-full object-cover border-2"
-                  style={{ borderColor: ringColor }}
-                />
-                <span
-                  className="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-[3px] border-surface"
-                  style={{ backgroundColor: dotColor }}
+          <div className="orbit-click rounded-2xl bg-oled border border-white/10 p-4">
+            <div className="flex items-center justify-between text-[11px] font-mono text-muted">
+              <span>MEMBERS</span>
+              <span className="text-white/30">TOTAL</span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              <CountUp value={total} />
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">Server roster</p>
+          </div>
+
+          <div className="orbit-click col-span-2 sm:col-span-1 rounded-2xl bg-oled border border-white/10 p-4 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[11px] font-mono text-muted">
+              <span>BOOSTS</span>
+              <span className="text-accent font-semibold">LVL {tier}</span>
+            </div>
+            <div className="mt-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+                  <CountUp value={boosts} />
+                </span>
+                <span className="text-xs text-muted">· {channels} ch</span>
+              </div>
+              <div className="mt-2 h-1 w-full rounded-full bg-raised overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-500"
+                  style={{ width: `${boostPct}%` }}
                 />
               </div>
-              <div className="min-w-0">
-                <div className="truncate max-w-[160px] text-sm text-ink">
-                  {member.displayName}
-                </div>
-                <small className="block truncate max-w-[170px] font-normal text-xs text-muted">
-                  {member.activity || member.roles?.[0]?.name || "Active"}
-                </small>
-              </div>
-            </motion.div>
-          );
-        })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
-import { Gift, Hash, Megaphone, Trophy, Users } from "lucide-react";
 import type { AnnouncementItem } from "@/lib/types";
 import { EmojiText } from "./EmojiText";
 
@@ -19,11 +17,7 @@ function formatShortDate(iso: string): string {
   }).format(new Date(ts));
 }
 
-export function AnnouncementsSection({
-  items,
-}: {
-  items: AnnouncementItem[];
-}) {
+export function AnnouncementsSection({ items }: { items: AnnouncementItem[] }) {
   const [tab, setTab] = useState<FilterTab>("all");
 
   const filtered = useMemo(() => {
@@ -38,21 +32,21 @@ export function AnnouncementsSection({
   ];
 
   return (
-    <section id="news" className="py-12 scroll-mt-24">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <section id="updates" className="scroll-mt-24 space-y-4">
+      <div className="depth-item flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
-            Announcements & giveaways
-          </h2>
-          <p className="mt-1.5 text-sm text-muted">
-            Latest server updates and community giveaways straight from Discord.
+          <p className="font-mono text-[11px] uppercase tracking-widest text-muted">
+            Server Feed
           </p>
+          <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Announcements & Giveaways
+          </h2>
         </div>
 
         <div
           role="tablist"
           aria-label="Filter updates"
-          className="inline-flex rounded-full bg-surface border border-line p-1"
+          className="inline-flex rounded-full bg-surface border border-white/10 p-1 text-xs font-medium"
         >
           {tabs.map((t) => {
             const active = tab === t.id;
@@ -63,9 +57,9 @@ export function AnnouncementsSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(t.id)}
-                className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+                className={`orbit-click rounded-full px-3.5 py-1.5 transition-colors ${
                   active
-                    ? "bg-saffron text-bg"
+                    ? "bg-ink text-oled font-semibold"
                     : "text-muted hover:text-ink"
                 }`}
               >
@@ -77,122 +71,91 @@ export function AnnouncementsSection({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-3xl bg-surface border border-line p-8 text-center">
+        <div className="depth-item oled-card rounded-[22px] p-7 text-center">
           <p className="text-sm text-muted">
             No {tab === "all" ? "updates" : `${tab}s`} posted yet.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {filtered.map((item, idx) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filtered.map((item) => {
             const isGiveaway = item.type === "giveaway";
             return (
-              <motion.article
+              <article
                 key={item.id}
-                initial={{ opacity: 0, scale: 0.9, y: 50 }}
-                whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 260,
-                  damping: 20,
-                  delay: (idx % 4) * 0.09,
-                }}
-                className={`rounded-3xl bg-surface border p-6 flex flex-col justify-between ${
-                  isGiveaway
-                    ? "border-mint/50 rounded-bl-[40px]"
-                    : "border-saffron/45 rounded-tr-[40px]"
-                }`}
+                className="depth-item oled-card orbit-click rounded-[22px] p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-line">
-                    <div className="inline-flex items-center gap-2 text-xs font-mono text-muted">
-                      <span
-                        className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${
-                          isGiveaway
-                            ? "bg-mint text-bg"
-                            : "bg-saffron text-bg"
-                        }`}
-                      >
-                        {isGiveaway ? (
-                          <Gift className="h-4 w-4" />
-                        ) : (
-                          <Megaphone className="h-4 w-4" />
-                        )}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-ink font-semibold">
-                        <Hash className="h-3.5 w-3.5 text-muted" />
-                        <EmojiText text={item.channel || "updates"} />
-                      </span>
-                    </div>
-
-                    <span className="font-mono text-xs text-muted">
-                      {formatShortDate(item.createdAt)}
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted pb-3 border-b border-white/10">
+                    <span
+                      className={`truncate font-medium ${
+                        isGiveaway ? "text-live" : "text-ink"
+                      }`}
+                    >
+                      # <EmojiText text={item.channel || "updates"} />
                     </span>
+                    <span className="shrink-0">{formatShortDate(item.createdAt)}</span>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2.5">
+                  <div className="mt-3.5 flex items-center gap-2.5">
                     {item.authorAvatar ? (
                       <img
                         src={item.authorAvatar}
                         alt={item.author}
-                        className="h-8 w-8 rounded-full object-cover border border-line"
+                        className="h-7 w-7 rounded-full object-cover border border-white/10"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-full bg-raised border border-line flex items-center justify-center text-xs font-bold text-saffron">
+                      <div className="h-7 w-7 rounded-full bg-raised border border-white/10 flex items-center justify-center text-xs font-semibold text-ink">
                         {item.author.slice(0, 1).toUpperCase()}
                       </div>
                     )}
-                    <span className="text-sm font-bold text-ink">
+                    <span className="text-sm font-semibold text-ink truncate">
                       {item.author}
                     </span>
                   </div>
 
                   {item.content && (
-                    <p className="mt-3 text-sm text-ink/90 leading-relaxed whitespace-pre-line break-words">
+                    <p className="mt-2.5 text-sm text-white/80 leading-relaxed whitespace-pre-line break-words">
                       <EmojiText text={item.content} />
                     </p>
                   )}
 
                   {isGiveaway && item.giveaway && (
-                    <div className="mt-4 rounded-2xl bg-raised border border-line p-4 space-y-2.5">
-                      <div className="text-base font-bold text-ink">
+                    <div className="mt-3.5 rounded-2xl bg-oled border border-white/10 p-4 space-y-2 text-xs">
+                      <p className="text-sm font-semibold text-ink">
                         <EmojiText text={item.giveaway.prize} />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="flex items-center gap-1.5 text-muted">
-                          <Trophy className="h-3.5 w-3.5 text-saffron shrink-0" />
-                          <span>Winners:</span>
-                          <span className="text-ink font-semibold truncate">
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 pt-1 text-muted">
+                        <span className="truncate">
+                          Winner:{" "}
+                          <strong className="text-ink">
                             {item.giveaway.winners}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 text-muted">
-                          <Users className="h-3.5 w-3.5 text-mint shrink-0" />
-                          <span>Entries:</span>
-                          <span className="font-mono text-ink font-semibold">
-                            {item.giveaway.participants}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs text-muted">
+                          </strong>
+                        </span>
                         <span>
-                          Hosted by{" "}
-                          <strong className="text-sky">{item.giveaway.host}</strong>
+                          Entries:{" "}
+                          <strong className="font-mono text-live">
+                            {item.giveaway.participants}
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-muted">
+                        <span>
+                          Host:{" "}
+                          <strong className="text-ink">
+                            {item.giveaway.host}
+                          </strong>
                         </span>
                         {item.giveaway.endedAt && (
                           <span className="font-mono">
-                            Ends {item.giveaway.endedAt}
+                            {item.giveaway.endedAt}
                           </span>
                         )}
                       </div>
                     </div>
                   )}
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

@@ -11,9 +11,9 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg text-ink px-4">
-      <div className="max-w-md w-full rounded-[28px] bg-surface border border-line p-8 text-center">
-        <h2 className="text-xl font-extrabold text-ink mb-2">
+    <div className="min-h-screen flex items-center justify-center bg-oled text-ink px-4">
+      <div className="oled-card max-w-md w-full rounded-[24px] p-8 text-center">
+        <h2 className="text-xl font-bold text-ink tracking-tight mb-2">
           Something went wrong
         </h2>
         <p className="text-xs font-mono text-muted mb-6 break-words">
@@ -22,7 +22,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={() => reset()}
-          className="inline-flex items-center gap-2 rounded-full bg-saffron px-5 py-2.5 text-sm font-bold text-bg"
+          className="orbit-click inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-oled transition hover:opacity-90"
         >
           <RefreshCw className="h-4 w-4" />
           Reload
