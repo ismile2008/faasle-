@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --theme-accent: #ffb938;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0a0f1e;
+  color: #f6f1e6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: #0a0f1e;
+  color: #f6f1e6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*:focus-visible {
+  outline: 2px solid #ffb938;
+  outline-offset: 2px;
+}
+
+/* Subtle SVG film-grain overlay (flat, ~6% opacity) */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Crisp flat dot pattern for banner fallback */
+.dot-pattern {
+  background-image: radial-gradient(rgba(10, 15, 30, 0.28) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+}
