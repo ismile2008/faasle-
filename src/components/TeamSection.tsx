@@ -44,7 +44,7 @@ export function TeamSection({ roles }: { roles: RoleData[] }) {
           </p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-12">
           {nonEmptyRoles.map((role, idx) => {
             const isTop = idx === 0;
             const roleColor = role.color || "#f43f5e";
@@ -53,31 +53,27 @@ export function TeamSection({ roles }: { roles: RoleData[] }) {
               <div key={role.id} className="space-y-4">
                 <div className="depth-item flex items-center gap-3 px-1">
                   <span
-                    className="h-2 w-2 shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: roleColor }}
                   />
                   <RoleEmojiBadge emoji={role.emoji} name={role.name} size={18} />
                   <h3 className="text-sm font-semibold tracking-wide uppercase text-ink truncate">
                     <EmojiText text={role.name} />
                   </h3>
-                  <span className="shrink-0 rounded-full bg-surface border border-white/10 px-2 py-0.5 font-mono text-[11px] text-muted">
+                  <span className="shrink-0 rounded-full bg-surface border border-white/12 px-2.5 py-0.5 font-mono text-[11px] text-white/75">
                     {role.memberCount}
                   </span>
                   <div className="h-px flex-1 bg-white/10" />
                 </div>
 
-                <div
-                  className={
-                    isTop
-                      ? "grid grid-cols-1 md:grid-cols-2 gap-4"
-                      : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-                  }
-                >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {role.members.map((memberId) => (
                     <ProfileCard
                       key={`${role.id}-${memberId}`}
                       memberId={memberId}
                       roleColor={roleColor}
+                      roleName={role.name}
+                      roleEmoji={role.emoji}
                       featured={isTop}
                       searchQuery={search}
                     />

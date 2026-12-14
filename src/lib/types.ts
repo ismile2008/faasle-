@@ -40,6 +40,7 @@ export interface MemberProfile {
   avatar: string;
   avatarDecoration?: string | null;
   banner?: string | null;
+  accentColor?: string | null;
   status: PresenceStatus;
   activity: string;
   bio?: string;

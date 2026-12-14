@@ -5,10 +5,10 @@
 :root {
   color-scheme: dark;
   --scroll-glow-y: 18%;
-  --scroll-glow-opacity: 0.12;
+  --scroll-glow-opacity: 0.14;
   --wave-x: 50%;
   --wave-y: 26%;
-  --wave-alpha: 0.25;
+  --wave-alpha: 0.30;
 }
 
 * {
@@ -48,31 +48,31 @@ body {
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(
-    520px circle at 50% var(--scroll-glow-y, 18%),
-    rgba(244, 63, 94, var(--scroll-glow-opacity, 0.12)),
+    540px circle at 50% var(--scroll-glow-y, 18%),
+    rgba(244, 63, 94, var(--scroll-glow-opacity, 0.14)),
     transparent 68%
   );
   transition: opacity 0.25s ease;
 }
 
-/* Subtle crimson glowing wave across OLED background while scrolling */
+/* Refined crimson glowing wave across OLED background while scrolling */
 .oled-scroll-wave {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: var(--wave-alpha, 0.25);
+  opacity: var(--wave-alpha, 0.30);
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   background:
     radial-gradient(
-      62vw 26vh at var(--wave-x, 50%) var(--wave-y, 26%),
-      rgba(244, 63, 94, 0.15) 0%,
-      rgba(225, 29, 72, 0.06) 44%,
+      64vw 28vh at var(--wave-x, 50%) var(--wave-y, 26%),
+      rgba(244, 63, 94, 0.21) 0%,
+      rgba(225, 29, 72, 0.09) 44%,
       transparent 74%
     ),
     radial-gradient(
-      46vw 20vh at calc(100% - var(--wave-x, 50%)) calc(var(--wave-y, 26%) + 18%),
-      rgba(244, 63, 94, 0.09) 0%,
+      48vw 22vh at calc(100% - var(--wave-x, 50%)) calc(var(--wave-y, 26%) + 18%),
+      rgba(244, 63, 94, 0.13) 0%,
       transparent 70%
     );
 }
@@ -81,13 +81,50 @@ body {
 .oled-card {
   position: relative;
   background: #0b0b0e;
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transition: border-color 0.3s ease, background-color 0.25s ease, box-shadow 0.35s ease;
 }
 
 .oled-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Crisp studio-grade 8K optical clarity for member cards & media */
+.profile-card-hd {
+  background: linear-gradient(180deg, #101015 0%, #09090c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 50px -24px rgba(0, 0, 0, 0.95);
+}
+
+.hd-media {
+  filter: contrast(1.05) saturate(1.08) brightness(1.03);
+  transform: translateZ(0);
+}
+
+/* Sleek thin scrollbar for scrollable all-roles container */
+.role-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+}
+
+.role-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.role-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.role-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+.role-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 63, 94, 0.65);
 }
 
 /* Slow-motion rotating crimson halo ring on CLICK only (unchanged) */
@@ -122,8 +159,8 @@ body {
   background: conic-gradient(
     from var(--orbit-angle),
     transparent 0deg,
-    rgba(244, 63, 94, 0.95) 65deg,
-    rgba(255, 115, 138, 0.95) 110deg,
+    rgba(244, 63, 94, 0.98) 65deg,
+    rgba(255, 115, 138, 0.98) 110deg,
     transparent 175deg,
     transparent 360deg
   );
@@ -136,17 +173,17 @@ body {
 }
 
 .orbit-click.orbit-active {
-  box-shadow: 0 0 26px -6px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 28px -5px rgba(244, 63, 94, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @keyframes slowRedOrbit {
   0% {
     --orbit-angle: 0deg;
-    opacity: 0.95;
+    opacity: 0.98;
   }
   75% {
     --orbit-angle: 280deg;
-    opacity: 0.85;
+    opacity: 0.88;
   }
   100% {
     --orbit-angle: 360deg;
@@ -154,20 +191,20 @@ body {
   }
 }
 
-/* Gentle red circle/halo on the centered card when user stops scrolling (no tap needed) */
+/* Slightly brighter crimson circle/halo on the centered card when user stops scrolling */
 .oled-card.scroll-settled::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: -1.5px;
   border-radius: inherit;
-  padding: 1.25px;
+  padding: 1.5px;
   background: conic-gradient(
     from var(--settle-angle),
-    rgba(244, 63, 94, 0.08) 0deg,
-    rgba(244, 63, 94, 0.56) 75deg,
-    rgba(255, 130, 150, 0.48) 125deg,
-    rgba(244, 63, 94, 0.08) 205deg,
-    rgba(244, 63, 94, 0.08) 360deg
+    rgba(244, 63, 94, 0.18) 0deg,
+    rgba(244, 63, 94, 0.86) 75deg,
+    rgba(255, 128, 150, 0.80) 125deg,
+    rgba(244, 63, 94, 0.18) 205deg,
+    rgba(244, 63, 94, 0.18) 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -178,8 +215,8 @@ body {
 }
 
 .oled-card.scroll-settled {
-  border-color: rgba(244, 63, 94, 0.24);
-  box-shadow: 0 0 22px -10px rgba(244, 63, 94, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-color: rgba(244, 63, 94, 0.42);
+  box-shadow: 0 0 32px -8px rgba(244, 63, 94, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @keyframes gentleSettleCircle {
@@ -188,15 +225,15 @@ body {
     opacity: 0;
   }
   20% {
-    opacity: 0.9;
+    opacity: 1;
   }
   80% {
     --settle-angle: 310deg;
-    opacity: 0.62;
+    opacity: 0.80;
   }
   100% {
     --settle-angle: 360deg;
-    opacity: 0.28;
+    opacity: 0.48;
   }
 }
 
@@ -250,7 +287,7 @@ body {
   }
   .oled-card.scroll-settled::after {
     animation: none;
-    opacity: 0.35;
+    opacity: 0.45;
   }
   .eq-bars span {
     animation: none;
